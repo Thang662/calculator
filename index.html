@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leo Cast Time Calculator</title>
+    <meta
+      name="description"
+      content="A GitHub Pages calculator for estimating Leo cast timing windows from attack speed and mana values."
+    >
+    <link rel="icon" href="assets/mana-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-labelledby="page-title">
+        <div class="intro">
+          <img class="mana-mark" src="assets/mana-mark.svg" alt="" aria-hidden="true">
+          <div>
+            <p class="eyebrow">Leo calculator</p>
+            <h1 id="page-title">Cast time window</h1>
+          </div>
+        </div>
+
+        <form class="calculator" id="calculator-form">
+          <div class="field-group">
+            <label>
+              <span>Base attack speed</span>
+              <input name="baseAtkSpeed" type="number" step="0.001" min="0.01" value="0.7" required>
+            </label>
+            <label>
+              <span>Mana per attack</span>
+              <input name="manaPerAttack" type="number" step="0.01" min="0" value="17" required>
+            </label>
+          </div>
+
+          <fieldset class="buffs">
+            <legend>Base buff</legend>
+            <div class="field-group">
+              <label>
+                <span>Flat attack speed</span>
+                <input name="baseFlatBuff" type="number" step="0.001" value="0" required>
+              </label>
+              <label>
+                <span>Attack speed %</span>
+                <input name="basePercentBuff" type="number" step="0.01" value="260" required>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="buffs">
+            <legend>Additional buffs</legend>
+            <div class="buff-list" id="additional-buff-list"></div>
+            <button class="secondary-button" id="add-buff" type="button">Add additional buff</button>
+          </fieldset>
+
+          <div class="field-group">
+            <label>
+              <span>Attack speed debuff %</span>
+              <input name="spdDebuff" type="number" step="0.01" min="0" max="100" value="0" required>
+            </label>
+
+            <label>
+              <span>Mana debuff</span>
+              <input name="manaDebuff" type="number" step="0.01" min="0" value="0" required>
+            </label>
+          </div>
+
+          <label>
+            <span>Max mana</span>
+            <input name="maxMana" type="number" step="0.01" min="0.01" value="65" required>
+          </label>
+
+          <label>
+            <span>Current mana</span>
+            <input name="currentMana" type="number" step="0.01" min="0" value="70" required>
+          </label>
+
+          <label>
+            <span>Cast time</span>
+            <input name="castTime" type="number" step="0.01" min="0" value="1.25" required>
+          </label>
+
+          <label>
+            <span>Casts in window</span>
+            <input name="numberOfCasts" type="number" step="1" min="2" value="4" required>
+          </label>
+
+          <label>
+            <span>Simulation steps</span>
+            <input name="iterations" type="number" step="1" min="1" max="1000" value="80" required>
+          </label>
+
+          <button type="submit">Calculate</button>
+        </form>
+      </section>
+
+      <section class="results" id="results" aria-live="polite">
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

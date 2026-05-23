@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Mana mark">
+  <defs>
+    <linearGradient id="mana" x1="18" x2="78" y1="12" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#55b9a9"/>
+      <stop offset=".55" stop-color="#187b73"/>
+      <stop offset="1" stop-color="#c88224"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="20" fill="#172126"/>
+  <path fill="url(#mana)" d="M48 13c12 16 24 32 24 49 0 13.3-10.7 22-24 22S24 75.3 24 62c0-17 12-33 24-49Z"/>
+  <path fill="#fff" fill-opacity=".86" d="M47.5 29c4.4 7.7 8.7 15.3 8.7 23.2 0 6.3-3.4 10.9-8.7 10.9s-8.7-4.6-8.7-10.9c0-7.9 4.3-15.5 8.7-23.2Z"/>
+  <circle cx="66" cy="28" r="5" fill="#f4cf87"/>
+</svg>
