@@ -6,7 +6,8 @@ const resultsEl = document.querySelector("#results");
 const defaultAdditionalBuffs = [
   { name: "Additional buff 1", flat: 0.11, percent: 38 },
 ];
-const gameStartTime = 59.25;
+const gameStartTime = 60;
+const attackTimeStep = 0.05;
 
 function formatSeconds(value) {
   return `${value.toFixed(2)}s`;
@@ -18,6 +19,24 @@ function formatNumber(value, digits = 2) {
 
 function readNumber(formData, name) {
   return Number(formData.get(name));
+}
+
+function roundAttackTime(exactAttackTime) {
+  return Math.ceil((exactAttackTime - Number.EPSILON) / attackTimeStep) * attackTimeStep;
+}
+
+function getAttackSpeedRange(roundedAttackTime) {
+  const min = 1 / roundedAttackTime;
+  const max = roundedAttackTime > attackTimeStep
+    ? 1 / (roundedAttackTime - attackTimeStep)
+    : Infinity;
+
+  return { min, max };
+}
+
+function formatAttackSpeedRange(range) {
+  const max = Number.isFinite(range.max) ? `<${formatNumber(range.max, 3)}` : "unbounded";
+  return `${formatNumber(range.min, 3)} to ${max}`;
 }
 
 function createAdditionalBuffRow({ name = "", flat = 0, percent = 0 } = {}) {
@@ -62,10 +81,16 @@ function getEffectiveStats(values, additionalBuff) {
   const totalAtkSpeed = (values.baseAtkSpeed + flatBuff) * (1 + percentBuff / 100);
   const atkSpeedAfterDebuff = Math.min(totalAtkSpeed * (1 - values.spdDebuff / 100), 4);
   const manaPerAttackAfterDebuff = values.manaPerAttack - values.manaDebuff;
+  const atkSpeed = Math.max(atkSpeedAfterDebuff, 0);
+  const exactAttackTime = atkSpeed > 0 ? 1 / atkSpeed : Infinity;
+  const roundedAttackTime = atkSpeed > 0 ? roundAttackTime(exactAttackTime) : Infinity;
 
   return {
-    atkSpeed: Math.max(atkSpeedAfterDebuff, 0),
+    atkSpeed,
+    exactAttackTime,
     manaPerAttack: manaPerAttackAfterDebuff,
+    roundedAttackTime,
+    sameIntervalRange: getAttackSpeedRange(roundedAttackTime),
     totalAtkSpeed,
     flatBuff,
     percentBuff,
@@ -78,6 +103,7 @@ function leoCastTime({
   currentMana,
   manaPerAttack,
   castTime,
+  castWindup,
   numberOfCasts,
   iterations,
 }) {
@@ -91,6 +117,7 @@ function leoCastTime({
     if (currentMana >= maxMana) {
       currentMana -= maxMana;
       castNumber += 1;
+      currentTime += castWindup;
       castTimes.push(currentTime);
       events.push({
         type: "cast",
@@ -100,9 +127,17 @@ function leoCastTime({
       });
       currentTime += castTime;
       currentMana += manaPerAttack;
+      attackNumber += 1;
+      events.push({
+        type: "attack",
+        number: attackNumber,
+        time: currentTime,
+        manaAfter: currentMana,
+        immediateAfterCast: true,
+      });
     } else {
+      currentTime += roundAttackTime(1 / atkSpeed);
       currentMana += manaPerAttack;
-      currentTime += 1 / atkSpeed;
       attackNumber += 1;
       events.push({
         type: "attack",
@@ -244,6 +279,9 @@ function renderResultWindow({ values, additionalBuff, effectiveStats, result }) 
   summary.append(
     makeMetric("Maximum duration", result.maxDuration === null ? "N/A" : formatSeconds(result.maxDuration)),
     makeMetric("Final attack speed", formatNumber(effectiveStats.atkSpeed, 3)),
+    makeMetric("Exact attack time", formatSeconds(effectiveStats.exactAttackTime)),
+    makeMetric("Rounded attack time", formatSeconds(effectiveStats.roundedAttackTime)),
+    makeMetric("Same time AS range", formatAttackSpeedRange(effectiveStats.sameIntervalRange)),
     makeMetric("Total casts", result.totalCasts),
     makeMetric("Mana after debuff", formatNumber(effectiveStats.manaPerAttack, 2)),
     makeMetric("Flat buff total", formatNumber(effectiveStats.flatBuff, 3)),
@@ -315,6 +353,7 @@ function calculate() {
     currentMana: readNumber(formData, "currentMana"),
     manaPerAttack: readNumber(formData, "manaPerAttack"),
     castTime: readNumber(formData, "castTime"),
+    castWindup: readNumber(formData, "castWindup"),
     numberOfCasts: readNumber(formData, "numberOfCasts"),
     iterations: readNumber(formData, "iterations"),
   };
